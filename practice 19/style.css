@@ -1,0 +1,137 @@
+body {
+  font-family: Arial, sans-serif;
+  background-color: #e5e5e5;
+  margin: 0;
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.app {
+  width: 100%;
+  max-width: 900px;
+}
+
+.delivery-list {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 40px;
+}
+
+.delivery-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  width: 260px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+  position: relative;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+.delivery-card .field-label {
+  color: #888;
+  font-size: 14px;
+  margin-bottom: 4px;
+  margin-top: 15px;
+}
+
+.delivery-card .field-label:first-child {
+  margin-top: 0;
+}
+
+.delivery-card .field-value {
+  font-size: 18px;
+  font-weight: bold;
+  color: #000;
+}
+
+.delivery-card.status-delivered {
+  border-color: #3c9b45;
+}
+
+.delivery-card.status-canceled {
+  opacity: 0.4;
+}
+
+.edit-btn {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: transparent;
+  border: 1px solid #6c5ce7;
+  color: #6c5ce7;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.edit-btn:hover {
+  background: #f0edff;
+}
+
+/* Форма редактирования */
+.edit-form-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+.edit-form {
+  background: #fff;
+  padding: 30px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 300px;
+}
+
+.edit-form label {
+  font-size: 14px;
+  color: #555;
+}
+
+.edit-form input, .edit-form select {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.edit-form button[type="submit"] {
+  background: #6c5ce7;
+  color: #fff;
+  border: none;
+  padding: 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+/* Футер */
+.footer {
+  text-align: center;
+}
+
+.btn-calc {
+  background: #4a5ee5;
+  color: #fff;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.total-distance {
+  font-size: 24px;
+  font-weight: bold;
+  margin-top: 15px;
+}
