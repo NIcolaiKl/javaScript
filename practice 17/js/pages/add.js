@@ -1,4 +1,4 @@
-import { addItem } from '../storage.js';
+import { addItem, getItems, saveItems } from '../storage.js';
 
 export const renderAddPage = (navigate) => {
   const container = document.createElement('div');
@@ -10,58 +10,63 @@ export const renderAddPage = (navigate) => {
   const form = document.createElement('form');
   form.className = 'form-group';
   form.innerHTML = `
-    <div style="margin-bottom: 15px;">
+    <div class="form-field">
       <label>Название:</label>
       <input type="text" name="name" />
       <div class="error-msg name-err"></div>
     </div>
-    <div style="margin-bottom: 15px;">
+    <div class="form-field">
       <label>Полка:</label>
       <input type="text" name="shelf" />
       <div class="error-msg shelf-err"></div>
     </div>
-    <div style="margin-bottom: 15px;">
+    <div class="form-field">
       <label>Вес (кг):</label>
       <input type="number" name="weight" step="0.1" />
       <div class="error-msg weight-err"></div>
     </div>
-    <div style="margin-bottom: 15px;">
+    <div class="form-field">
       <label>Время хранения:</label>
       <input type="text" name="storageTime" />
-      <div class="error-msg time-err"></div>
+      <div class="error-msg storageTime-err"></div>
     </div>
     <button type="submit" class="btn">Добавить</button>
   `;
 
-  const validateInput = (input, errorEl, message) => {
-    if (input.value.trim().length === 0) {
-      errorEl.textContent = message;
-      errorEl.style.display = 'block';
-      input.style.borderColor = '#d9534f';
+  const validationConfig = {
+    name: { errorEl: form.querySelector('.name-err'), message: 'Введите название', isNumber: false },
+    shelf: { errorEl: form.querySelector('.shelf-err'), message: 'Введите полку', isNumber: false },
+    weight: { errorEl: form.querySelector('.weight-err'), message: 'Введите вес', isNumber: true },
+    storageTime: { errorEl: form.querySelector('.storageTime-err'), message: 'Введите время хранения', isNumber: false }
+  };
+
+  const validateField = (value, config) => {
+    const isValid = value.trim().length > 0 && (!config.isNumber || !isNaN(Number(value)));
+    
+    if (!isValid) {
+      config.errorEl.textContent = config.message;
+      config.errorEl.style.display = 'block';
       return false;
     }
-    errorEl.style.display = 'none';
-    input.style.borderColor = '#ccc';
+    config.errorEl.style.display = 'none';
     return true;
   };
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
 
-    const nameInput = form.elements.name;
-    const shelfInput = form.elements.shelf;
-    const weightInput = form.elements.weight;
-    const timeInput = form.elements.storageTime;
-
-    const isNameValid = validateInput(nameInput, form.querySelector('.name-err'), 'Введите название');
-    const isShelfValid = validateInput(shelfInput, form.querySelector('.shelf-err'), 'Введите полку');
-    const isWeightValid = validateInput(weightInput, form.querySelector('.weight-err'), 'Введите вес');
-    const isTimeValid = validateInput(timeInput, form.querySelector('.time-err'), 'Введите время хранения');
-
-    if (!isNameValid || !isShelfValid || !isWeightValid || !isTimeValid) return;
-
     const formData = new FormData(form);
-    
+    let isValid = true;
+
+    for (const [key, value] of formData.entries()) {
+      const config = validationConfig[key];
+      if (config && !validateField(value, config)) {
+        isValid = false;
+      }
+    }
+
+    if (!isValid) return;
+
     const newItem = {
       id: Date.now(),
       name: formData.get('name').trim(),
@@ -70,7 +75,10 @@ export const renderAddPage = (navigate) => {
       storageTime: formData.get('storageTime').trim()
     };
 
-    addItem(newItem);
+    const currentItems = getItems();
+    const updatedItems = addItem(newItem, currentItems);
+    saveItems(updatedItems);
+    
     navigate('/');
   });
 

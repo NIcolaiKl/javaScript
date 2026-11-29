@@ -9,14 +9,10 @@ export const saveItems = (items) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
 };
 
-export const addItem = (item) => {
-  const items = getItems();
-  items.push(item);
-  saveItems(items);
+export const addItem = (item, itemsArray) => {
+  return [...itemsArray, item];
 };
 
-export const removeItem = (id) => {
-  const items = getItems();
-  const filtered = items.filter(item => item.id !== id);
-  saveItems(filtered);
+export const removeItem = (id, itemsArray) => {
+  return itemsArray.filter(item => item.id !== id);
 };

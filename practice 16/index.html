@@ -1,12 +1,32 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html>
   <head>
     <link rel="stylesheet" type="text/css" href="styles.css" />
     <meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no,viewport-fit=cover">
   </head>
   <body>
-    <div id="app"></div>
-    
+    <div id="app">
+      <div class="topbar hidden">
+        <span class="topbar-logo">Фильмотека</span>
+        <div class="topbar-user user">
+          <div class="user-name"></div>
+          <div class="user-email"></div>
+        </div>
+      </div>
+
+      <div class="films-container hidden"></div>
+
+      <form class="authForm hidden">
+        <label for="authName">Ваше имя</label>
+        <input id="authName" type="text" name="name" required placeholder="Василий" />
+        <label for="authEmail">Эл. почта</label>
+        <input id="authEmail" type="text" name="email" required placeholder="example@mail.com" />
+        <button class="authForm-submit" type="submit">Войти</button>
+      </form>
+
+      <div class="global-error-container hidden"></div>
+    </div>
+
     <div class="network-alert hidden"></div>
 
     <script src="script.js"></script>

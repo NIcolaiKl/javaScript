@@ -1,170 +1,104 @@
-function sanitize(html) {
+let user = null;
+
+const topBarEl = document.querySelector('.topbar');
+const userNameEl = document.querySelector('.user-name');
+const userEmailEl = document.querySelector('.user-email');
+const authForm = document.querySelector('.authForm');
+const filmsContainer = document.querySelector('.films-container');
+const errorContainer = document.querySelector('.global-error-container');
+const networkAlert = document.querySelector('.network-alert');
+
+const sanitize = (html) => {
   const el = document.createElement('div');
   el.innerHTML = html;
   return el.textContent;
-}
+};
 
-let user;
+const handleErrorResponse = (data) => {
+  const isNeedAuth = data.errors.some(err => err.location === 'headers' && err.param === 'email');
+  if (!isNeedAuth) return;
 
-function setUser(userData) {
-  user = userData;
-}
+  const err = new Error('Некорректный email');
+  err.name = 'AuthError';
+  throw err;
+};
 
-function getUser() {
-  return user;
-}
+const handleError = (error) => {
+  if (error.name === 'AuthError') throw error;
+  console.error(error);
+};
 
-async function getFilms() {
+const getFilms = async () => {
   try {
-    const user = getUser();
     const response = await fetch("https://sb-film.skillbox.cc/films", {
-      headers: {
-        email: user?.email
-      }
+      headers: { email: user?.email }
     });
-
     const data = await response.json();
 
     if (!response.ok) {
       handleErrorResponse(data);
     }
-
     return data;
   } catch (error) {
     handleError(error);
     return [];
   }
-}
+};
 
-function handleErrorResponse(data) {
-  const isNeedAuth = data.errors.some(error => error.location === 'headers' && error.param === 'email');
+const renderApp = async () => {
+  authForm.classList.add('hidden');
+  topBarEl.classList.add('hidden');
+  filmsContainer.classList.add('hidden');
+  errorContainer.classList.add('hidden');
 
-  if (isNeedAuth) {
-    const err = new Error('Некорректный email');
-    err.name = 'AuthError';
-    throw err;
-  }
-}
-
-function handleError(error) {
-  if (error.name === 'AuthError') {
-    throw error;
-  }
-  console.error(error);
-}
-
-function renderTopBar(user) {
-  const el = document.createElement('div');
-  el.classList.add('topbar');
-
-  el.innerHTML = `
-    <span class="topbar-logo">Фильмотека</span>
-    <div class="topbar-user user">
-      <div class="user-name">${sanitize(user.name)}</div>
-      <div class="user-email">${sanitize(user.email)}</div>
-    </div>
-  `;
-
-  return el;
-}
-
-function renderFilms(films) {
-  const el = document.createElement('div');
-  el.classList.add('films');
-
-  if (films.length === 0) {
-    el.innerText = 'Cписок фильмов пока пуст';
-    return el;
+  if (!user) {
+    authForm.classList.remove('hidden');
+    return;
   }
 
-  films.forEach((film) => {
-    const filmEl = document.createElement('div');
-    filmEl.classList.add('films-card');
-    filmEl.dataset.watched = film.isWatched;
-    filmEl.textContent = `${film.title} (${film.releaseYear})`;
-    el.append(filmEl);
-  });
-
-  return el;
-}
-
-function renderGlobalError(message) {
-  const el = document.createElement('div');
-
-  el.innerHTML = `
-    <div class="error">
-      <div class="error-title">Упс... Возникла ошибка</div>
-      <div class="error-message">${sanitize(message)}</div>
-    </div>
-  `;
-
-  return el;
-}
-
-function renderAuthForm(props) {
-  const form = document.createElement('form');
-  form.classList.add('authForm');
-
-  form.innerHTML = `
-    <label for="name">Ваше имя</label>
-    <input id="name" type="text" name="name" required="true" placeholder="Василий" />
-    <label for="email">Эл. почта</label>
-    <input id="email" type="text" name="email" required="true" placeholder="example@mail.com" />
-    <button class="authForm-submit" type="submit">Войти</button>
-  `;
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const formData = new FormData(form);
-    const formProps = Object.fromEntries(formData);
-    props.onSubmit(formProps);
-  });
-
-  return form;
-}
-
-function initAuth() {
-  const app = document.getElementById("app");
-  app.innerHTML = '';
-
-  app.append(renderAuthForm({
-    onSubmit: (userData) => {
-      setUser(userData);
-      initApp();
-    }
-  }));
-}
-
-async function initApp() {
-  const app = document.getElementById("app");
-  app.innerHTML = '';
+  topBarEl.classList.remove('hidden');
+  userNameEl.textContent = sanitize(user.name);
+  userEmailEl.textContent = sanitize(user.email);
 
   try {
-    const currentUser = getUser();
-    if (!currentUser) {
-      initAuth();
-      return;
-    }
     const films = await getFilms();
-    app.append(renderTopBar(currentUser));
-    app.append(renderFilms(films));
-  } catch (error) {
-    console.error(error);
+    filmsContainer.classList.remove('hidden');
+    filmsContainer.innerHTML = '';
 
-    if (error.name === 'AuthError') {
-      initAuth();
+    if (films.length === 0) {
+      filmsContainer.textContent = 'Список фильмов пока пуст';
       return;
     }
 
-    app.append(renderGlobalError(error.message));
-  }
-}
+    const filmsGrid = document.createElement('div');
+    filmsGrid.className = 'films';
 
-//Задание 4, 5
-const networkAlert = document.querySelector('.network-alert');
+    films.forEach((film) => {
+      const filmEl = document.createElement('div');
+      filmEl.className = 'films-card';
+      filmEl.dataset.watched = film.isWatched;
+      filmEl.textContent = `${film.title} (${film.releaseYear})`;
+      filmsGrid.append(filmEl);
+    });
+
+    filmsContainer.append(filmsGrid);
+  } catch (error) {
+    filmsContainer.classList.add('hidden');
+    errorContainer.classList.remove('hidden');
+    errorContainer.innerHTML = `<div class="error"><div class="error-title">Упс... Возникла ошибка</div><div class="error-message">${sanitize(error.message)}</div></div>`;
+  }
+};
+
+authForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const formData = new FormData(authForm);
+  user = Object.fromEntries(formData);
+  renderApp();
+});
+
 const PING_URL = 'https://sb-film.skillbox.cc/ping';
 
-const showNetworkAlert = (message, type = 'error') => {
+const showNetworkAlert = (message, type) => {
   networkAlert.textContent = message;
   networkAlert.className = `network-alert ${type}`;
 };
@@ -173,34 +107,23 @@ const hideNetworkAlert = () => {
   networkAlert.className = 'network-alert hidden';
 };
 
-// Функция проверки сети
 const checkNetwork = async () => {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 1000);
-  
   const startTime = performance.now();
 
   try {
-    const response = await fetch(PING_URL, { 
-      method: 'POST',
-      signal: controller.signal 
-    });
-
+    const response = await fetch(PING_URL, { method: 'POST', signal: controller.signal });
     clearTimeout(timeoutId);
 
-    if (!response.ok) {
-      throw new Error('Ошибка сервера');
-    }
+    if (!response.ok) throw new Error('Server Error');
 
-    const endTime = performance.now();
-    const duration = endTime - startTime;
-
+    const duration = performance.now() - startTime;
     if (duration > 500) {
       showNetworkAlert('Медленное соединение', 'slow');
     } else {
       hideNetworkAlert();
     }
-
   } catch (error) {
     clearTimeout(timeoutId);
     showNetworkAlert('Неполадки с сетью', 'error');
@@ -209,5 +132,4 @@ const checkNetwork = async () => {
 
 checkNetwork();
 setInterval(checkNetwork, 5000);
-
-initApp();
+renderApp();

@@ -1,12 +1,10 @@
-import { getItems, removeItem } from '../storage.js';
+import { getItems, removeItem, saveItems } from '../storage.js';
 
 export const renderListPage = (navigate) => {
   const container = document.createElement('div');
 
   const header = document.createElement('div');
-  header.style.display = 'flex';
-  header.style.justifyContent = 'space-between';
-  header.style.alignItems = 'center';
+  header.className = 'list-header';
   
   const title = document.createElement('h1');
   title.textContent = 'Склад';
@@ -40,7 +38,7 @@ export const renderListPage = (navigate) => {
     tbody.innerHTML = '';
     
     if (items.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align: center;">Склад пуст</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" class="empty-msg">Склад пуст</td></tr>`;
       return;
     }
 
@@ -57,9 +55,10 @@ export const renderListPage = (navigate) => {
       const delBtn = document.createElement('button');
       delBtn.className = 'btn btn-danger';
       delBtn.textContent = 'Удалить';
+
       delBtn.addEventListener('click', () => {
-        removeItem(item.id);
-        items = getItems();
+        items = removeItem(item.id, items); 
+        saveItems(items);
         renderRows();
       });
       
