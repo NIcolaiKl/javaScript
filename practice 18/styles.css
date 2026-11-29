@@ -1,0 +1,56 @@
+body {
+  font-family: Arial, sans-serif;
+  padding: 20px;
+  background-color: #fff;
+}
+
+.app {
+  max-width: 600px;
+  margin-bottom: 20px;
+}
+
+.progress-section {
+  margin-top: 20px;
+}
+
+.progress-bar {
+  width: 100%;
+  max-width: 500px;
+  height: 20px;
+  background-color: #f0f0f0;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-bar__fill {
+  height: 100%;
+  background-color: #5c6bc0;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.progress-timer {
+  margin-top: 5px;
+  font-size: 14px;
+  color: #333;
+}
+
+.images-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.image-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.image-row img {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+}
